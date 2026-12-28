@@ -5,6 +5,7 @@ tags:
   - hexo
   - gitlab
   - Gitlab Pages
+  - Waline
 cover: /images/Hexo搭建个人博客-Gitlab/cover.jpg # 封面图
 categories: Hexo # 分类
 ---
@@ -342,7 +343,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
 - 选择 gitlab：(点击create之后，发现要填卡号，要收钱)
   ![](/images/Hexo搭建个人博客-Gitlab/comments8.png)
 
-- 选择 github，输入仓库名lqh-blog-comments，点击 create：等待半分钟，成功了
+- 选择 github，输入仓库名**lqh-blog-comments**，点击 create：等待半分钟，成功了
   ![](/images/Hexo搭建个人博客-Gitlab/comments9.png)
 
 - 成功之后，点击"下一步"就会进入[项目/应用控制台](https://vercel.com/13875736963s-projects/lqh-blog-comments)：
@@ -608,7 +609,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
   - Waline 官方提供了**一键部署按钮**，建议直接使用，而不是自己新建空仓库
   - [Waline 官方部署文档](https://waline.js.org/guide/get-started/)
     - 在部署文档页面中可以看到 **Deploy with Vercel** 按钮
-    - 点击它，输入仓库名称 lqh-blog-comments，提交 `Create`
+    - 点击它，输入仓库名称 **lqh-blog-comments**，提交 `Create`
       ![](/images/Hexo搭建个人博客-Gitlab/comments_db7.png)
     - 等待第一次部署完成，就有链接了 `https://xxxx.vercel.app`
       - GitHub 会自动生成 lqh-blog-comments 仓库
@@ -640,7 +641,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
       - TIDB_PREFIX=wl_
 
   - 重新部署，等待完成，就可以成功打开了
-    - 环境变量修改后不会一例生效，需要重新部署一次 Deployments → ... → Redeploy
+    - 环境变量修改后不会立即生效，需要重新部署一次 Deployments → ... → Redeploy
       ![](/images/Hexo搭建个人博客-Gitlab/comments_db10.png)
 
 #### 导入评论
