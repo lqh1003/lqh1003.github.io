@@ -1,0 +1,863 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>埋点 | 😊Saraの记录</title><meta name="author" content="sara"><meta name="copyright" content="sara"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="从自己写一个 POST 接口，到直接使用 GA4，再到用 GTM 管理埋点。用同一个性格测试网站，看看一次点击如何变成报表里的一个数字 什么是埋点埋点，就是在关心的行为发生时，记录一条可以用来统计的数据。 实现一个 Pug 项目从零开始，现在需要使用 Pug 做一个网站，需要接入埋点统计。假设我们要做一个性格测试网站(首页、答题页、结果页三个页面)，用户的操作流程如下： 进入首页 → 点击 Sta">
+<meta property="og:type" content="article">
+<meta property="og:title" content="埋点">
+<meta property="og:url" content="https://lqh1003.github.io/2026/12/28/%E5%9F%8B%E7%82%B9/index.html">
+<meta property="og:site_name" content="😊Saraの记录">
+<meta property="og:description" content="从自己写一个 POST 接口，到直接使用 GA4，再到用 GTM 管理埋点。用同一个性格测试网站，看看一次点击如何变成报表里的一个数字 什么是埋点埋点，就是在关心的行为发生时，记录一条可以用来统计的数据。 实现一个 Pug 项目从零开始，现在需要使用 Pug 做一个网站，需要接入埋点统计。假设我们要做一个性格测试网站(首页、答题页、结果页三个页面)，用户的操作流程如下： 进入首页 → 点击 Sta">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://lqh1003.github.io/images/%E5%9F%8B%E7%82%B9/cover.webp">
+<meta property="article:published_time" content="2026-12-28T11:19:41.000Z">
+<meta property="article:modified_time" content="2026-12-31T07:37:53.737Z">
+<meta property="article:author" content="sara">
+<meta property="article:tag" content="GA4">
+<meta property="article:tag" content="GTM">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://lqh1003.github.io/images/%E5%9F%8B%E7%82%B9/cover.webp"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "埋点",
+  "url": "https://lqh1003.github.io/2026/12/28/%E5%9F%8B%E7%82%B9/",
+  "image": "https://lqh1003.github.io/images/%E5%9F%8B%E7%82%B9/cover.webp",
+  "datePublished": "2026-12-28T11:19:41.000Z",
+  "dateModified": "2026-12-31T07:37:53.737Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "sara",
+      "url": "https://lqh1003.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/theme_images/f.ico"><link rel="canonical" href="https://lqh1003.github.io/2026/12/28/%E5%9F%8B%E7%82%B9/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'undefined')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'undefined')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"prismjs","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":230,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '埋点',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="web_bg" style="background-color: #97bf5e42;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/theme_images/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">31</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">50</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">15</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-book"></i><span> 页面</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link"><i class="fa-fw fas fa-link"></i><span> 链接</span></a></div><div class="menus_item"><a class="site-page" href="/about"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/images/%E5%9F%8B%E7%82%B9/cover.webp);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">😊Saraの记录</span></a><a class="nav-page-title" href="/"><span class="site-name">埋点</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-book"></i><span> 页面</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></li><li><a class="site-page child" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></li><li><a class="site-page child" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/link"><i class="fa-fw fas fa-link"></i><span> 链接</span></a></div><div class="menus_item"><a class="site-page" href="/about"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">埋点</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-28T11:19:41.000Z" title="发表于 2026-12-28 11:19:41">2026-12-28</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-31T07:37:53.737Z" title="更新于 2026-12-31 07:37:53">2026-12-31</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/GA4/">GA4</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span class="waline-pageview-count" data-path="/2026/12/28/%E5%9F%8B%E7%82%B9/"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>从自己写一个 POST 接口，到直接使用 GA4，再到用 GTM 管理埋点。用同一个性格测试网站，看看一次点击如何变成报表里的一个数字</p>
+<h1 id="什么是埋点"><a href="#什么是埋点" class="headerlink" title="什么是埋点"></a>什么是埋点</h1><p>埋点，就是在关心的行为发生时，记录一条可以用来统计的数据。</p>
+<h1 id="实现"><a href="#实现" class="headerlink" title="实现"></a>实现</h1><h2 id="一个-Pug-项目"><a href="#一个-Pug-项目" class="headerlink" title="一个 Pug 项目"></a>一个 Pug 项目</h2><p>从零开始，现在需要使用 Pug 做一个网站，需要接入埋点统计。假设我们要做一个性格测试网站(首页、答题页、结果页三个页面)，用户的操作流程如下：</p>
+<p><strong>进入首页 → 点击 Start → 进入答题页 → 完成答题 → 生成测试结果 → 点击 Share</strong></p>
+<table>
+<thead>
+<tr>
+<th>运营想知道什么</th>
+<th>事件名</th>
+<th>在哪里记录</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每天有多少人访问网站？</td>
+<td><code>page_view</code></td>
+<td>首页、答题页、结果页 每次加载时</td>
+</tr>
+<tr>
+<td>有多少人点击 Start？</td>
+<td><code>quiz_start</code></td>
+<td>首页点击 Start 时，跳转之前</td>
+</tr>
+<tr>
+<td>有多少人完成答题？</td>
+<td><code>quiz_complete</code></td>
+<td>所有必答题完成并通过表单校验，首次提交时</td>
+</tr>
+<tr>
+<td>有多少人成功生成结果？</td>
+<td><code>generate_success</code></td>
+<td>生成接口返回成功，且结果有效时</td>
+</tr>
+<tr>
+<td>有多少人点击分享？</td>
+<td><code>share_click</code></td>
+<td>结果页点击 Share 时，不代表对方已收到分享</td>
+</tr>
+</tbody></table>
+<p><strong>完成答题和生成成功要分开记。</strong> 小林答完了题，第一次生成失败，第二次重试成功。应记一次完成、一次成功。刷新结果页也只增加一次浏览</p>
+<p>三种实现方式：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>前端实现</th>
+<th>数据统计</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>自己写接口</td>
+<td><code>fetch(&#39;/api/track&#39;)</code></td>
+<td>SQLite + 自建统计页面</td>
+</tr>
+<tr>
+<td>直接使用 GA4</td>
+<td><code>gtag()</code></td>
+<td>GA4 后台</td>
+</tr>
+<tr>
+<td>GTM + GA4</td>
+<td><code>dataLayer.push()</code></td>
+<td>GTM 管理规则，GA4 查看数据</td>
+</tr>
+</tbody></table>
+<h2 id="方案一：自己写接口"><a href="#方案一：自己写接口" class="headerlink" title="方案一：自己写接口"></a>方案一：自己写接口</h2><p><strong>数据从浏览器发到自己的 <code>/api/track</code>，写入 SQLite</strong>，是最直观&#x2F;原始的做法，像提交表单一样，把事件发给自己的服务器（就是在某个行为发生的时候，额外发送一条数据）</p>
+<ul>
+<li><p>前端代码：</p>
+<pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript"><span class="token keyword">function</span> <span class="token function">track</span><span class="token punctuation">(</span><span class="token parameter">name<span class="token punctuation">,</span> params <span class="token operator">=</span> <span class="token punctuation">&#123;</span><span class="token punctuation">&#125;</span></span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token function">fetch</span><span class="token punctuation">(</span><span class="token string">"/api/track"</span><span class="token punctuation">,</span> <span class="token punctuation">&#123;</span>
+    <span class="token literal-property property">method</span><span class="token operator">:</span> <span class="token string">"POST"</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">headers</span><span class="token operator">:</span> <span class="token punctuation">&#123;</span> <span class="token string-property property">"Content-Type"</span><span class="token operator">:</span> <span class="token string">"application/json"</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">body</span><span class="token operator">:</span> <span class="token constant">JSON</span><span class="token punctuation">.</span><span class="token function">stringify</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span>
+      <span class="token literal-property property">event</span><span class="token operator">:</span> <span class="token string">"start_click"</span><span class="token punctuation">,</span>
+      <span class="token literal-property property">params</span><span class="token operator">:</span> <span class="token punctuation">&#123;</span> <span class="token literal-property property">quiz_id</span><span class="token operator">:</span> <span class="token string">"q1001"</span> <span class="token punctuation">&#125;</span><span class="token punctuation">,</span>
+    <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+    <span class="token literal-property property">keepalive</span><span class="token operator">:</span> <span class="token boolean">true</span><span class="token punctuation">,</span>
+  <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">catch</span><span class="token punctuation">(</span>console<span class="token punctuation">.</span>warn<span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+</li>
+<li><p>后端用 Express 接收，记录到数据库</p>
+</li>
+<li><p>如果想直观地看到埋点统计的情况，还需要写一个统计面板</p>
+</li>
+<li><p>完整架构：</p>
+<pre class="line-numbers language-none"><code class="language-none">┌──────────────────────────┐
+│        Pug 前端项目       │
+│                          │
+│    用户点击 Start 按钮    │
+│            ↓             │
+│    track(&#39;start_click&#39;)  │
+│            ↓             │
+│     fetch(&#39;&#x2F;api&#x2F;track&#39;)  │
+└────────────┬─────────────┘
+            ↓
+┌──────────────────────────┐
+│       自己的后端接口       │
+│       Node &#x2F; Worker      │
+└────────────┬─────────────┘
+            ↓
+┌──────────────────────────┐
+│        自己的数据库       │
+│        MySQL &#x2F; D1        │
+└────────────┬─────────────┘
+            ↓
+┌──────────────────────────┐
+│       自己的统计后台       │
+│      SQL 查询、图表展示    │
+└──────────────────────────┘<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ul>
+<h2 id="方案二：直接使用-GA4"><a href="#方案二：直接使用-GA4" class="headerlink" title="方案二：直接使用 GA4"></a>方案二：直接使用 GA4</h2><h3 id="理解-GA4"><a href="#理解-GA4" class="headerlink" title="理解 GA4"></a>理解 GA4</h3><p>然后你发现，使用原始埋点方案的话，那么每个网站都要自己写统计接口、建数据库、做数据后台，实在太麻烦了；Google 已经提供了一套现成的<strong>统计系统</strong>，叫做 GA4</p>
+<ul>
+<li><p><strong>GA4（Google Analytics 4）是 Google 提供的网站和 App 用户行为统计分析平台</strong></p>
+<ul>
+<li>可以理解为谷歌版的百度统计</li>
+<li>可以理解成 Google 帮你做好了统计接口、数据存储和统计后台，你只需要负责把数据发给它</li>
+<li>后台地址：<a target="_blank" rel="noopener" href="https://analytics.google.com/">https://analytics.google.com</a></li>
+</ul>
+</li>
+<li><p>GA4 能做什么？</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>能看到的数据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>流量统计</td>
+<td>UV、PV、实时在线用户</td>
+</tr>
+<tr>
+<td>用户来源</td>
+<td>Facebook、Google、直接访问等</td>
+</tr>
+<tr>
+<td>用户画像</td>
+<td>国家、地区、设备、浏览器</td>
+</tr>
+<tr>
+<td>行为分析</td>
+<td>点击了什么按钮、访问了哪些页面</td>
+</tr>
+<tr>
+<td>转化分析</td>
+<td>多少人开始测试、完成测试</td>
+</tr>
+<tr>
+<td>留存分析</td>
+<td>用户是否再次访问</td>
+</tr>
+</tbody></table>
+<ul>
+<li>PV（Page View）指页面浏览量，用户每打开一次页面，就记录一次 PV。同一个用户重复访问也会累加<ul>
+<li>网站被看了多少次</li>
+</ul>
+</li>
+<li>UV（Unique Visitor）指独立访客数，在指定统计时间内，同一个访客无论访问多少次，去重后只计算一次<ul>
+<li>有多少个不同的访客看过网站</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p>GA4 和埋点是什么关系？</p>
+<ul>
+<li>埋点：负责采集和上报用户行为。</li>
+<li>GA4：负责接收、处理、统计和展示数据</li>
+</ul>
+</li>
+</ul>
+<h3 id="使用-GA4"><a href="#使用-GA4" class="headerlink" title="使用 GA4"></a>使用 GA4</h3><p><strong>浏览器 → Google Analytics 4（GA4）→ 统计报表。</strong> GA4 帮你接收、汇总和展示事件。网站仍用自己的接口处理答卷，统计数据则交给 Google。</p>
+<h4 id="第一步：获得-GA4-ID"><a href="#第一步：获得-GA4-ID" class="headerlink" title="第一步：获得 GA4 ID"></a>第一步：获得 GA4 ID</h4><ul>
+<li>在 <a target="_blank" rel="noopener" href="https://analytics.google.com/">GA4 后台</a> 创建网站数据流，Google 会给你一个 ID，比如：G-ABC1234567<ul>
+<li>这个 ID 用来告诉 Google，你发送的数据应该归到哪个网站数据流中</li>
+</ul>
+</li>
+</ul>
+<h4 id="第二步：在-Pug-中引入-Google-提供的-JS"><a href="#第二步：在-Pug-中引入-Google-提供的-JS" class="headerlink" title="第二步：在 Pug 中引入 Google 提供的 JS"></a>第二步：在 Pug 中引入 Google 提供的 JS</h4><p>Pug 模板 <strong><code>analytics.pug</code></strong></p>
+<pre class="line-numbers language-pug" data-language="pug"><code class="language-pug"><span class="token tag">script<span class="token attributes"><span class="token punctuation">(</span>async <span class="token attr-name">src</span><span class="token punctuation">=</span><span class="token attr-value"><span class="token string">"https://www.googletagmanager.com/gtag/js?id=G-ABC1234567"</span></span><span class="token punctuation">)</span></span></span>
+<span class="token tag">script</span><span class="token punctuation">.</span><span class="token multiline-script">
+    window<span class="token punctuation">.</span>dataLayer <span class="token operator">=</span> window<span class="token punctuation">.</span>dataLayer <span class="token operator">||</span> <span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+    <span class="token keyword">function</span> <span class="token function">gtag</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">&#123;</span>
+        dataLayer<span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span>arguments<span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token punctuation">&#125;</span>
+    <span class="token function">gtag</span><span class="token punctuation">(</span><span class="token string">'js'</span><span class="token punctuation">,</span> <span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+    <span class="token function">gtag</span><span class="token punctuation">(</span><span class="token string">'config'</span><span class="token punctuation">,</span> <span class="token string">'G-ABC1234567'</span><span class="token punctuation">)</span><span class="token punctuation">;</span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>公共组件 <strong><code>layout.pug</code></strong></p>
+<pre class="line-numbers language-pug" data-language="pug"><code class="language-pug"><span class="token doctype">doctype html</span>
+<span class="token tag">html</span>
+    <span class="token tag">head</span>
+        <span class="token keyword">include analytics.pug</span>
+    <span class="token tag">body</span>
+        <span class="token keyword">block content</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ul>
+<li><p>这段代码做了几件事情：</p>
+<ol>
+<li>下载 Google 提供的统计 JS</li>
+<li>初始化统计功能</li>
+<li>告诉 Google 数据应该发送到哪个 GA4 数据流</li>
+<li>开始自动采集基础访问数据</li>
+<li>dataLayer，可以简单理解为一个存放事件数据的 JavaScript 数组</li>
+</ol>
+</li>
+<li><p>注意一个很容易混淆的地方</p>
+<ul>
+<li>虽然上面的 JS 地址包含 googletagmanager.com，这里使用的是 gtag.js，属于直接接入 Google 代码的方式，并没有安装 GTM-XXXX 容器</li>
+</ul>
+</li>
+</ul>
+<h4 id="第三步：实现按钮点击埋点"><a href="#第三步：实现按钮点击埋点" class="headerlink" title="第三步：实现按钮点击埋点"></a>第三步：实现按钮点击埋点</h4><p>回到我们的项目</p>
+<pre class="line-numbers language-pug" data-language="pug"><code class="language-pug"><span class="token tag">h1</span> <span class="token plain-text">性格测试</span>
+<span class="token tag">button<span class="token attr-id">#startBtn</span></span> <span class="token plain-text">Start</span>
+
+<span class="token tag">script</span><span class="token punctuation">.</span><span class="token multiline-script">
+    document<span class="token punctuation">.</span><span class="token function">getElementById</span><span class="token punctuation">(</span><span class="token string">'startBtn'</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function-variable function">onclick</span> <span class="token operator">=</span> <span class="token keyword">function</span><span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+        <span class="token function">gtag</span><span class="token punctuation">(</span><span class="token string">'event'</span><span class="token punctuation">,</span> <span class="token string">'start_click'</span><span class="token punctuation">)</span><span class="token punctuation">;</span>  <span class="token comment">// 最简单用法</span>
+        </span><span class="token comment">// gtag('event', 'start_click', &#123; category: 'love, position: 'home_banner'&#125;);  // 额外传参，属于哪个分类，按钮位于什么位置等等</span>
+        <span class="token tag">location<span class="token attr-class">.href</span></span> <span class="token plain-text">= '/quiz';</span>
+    &#125;<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>你会发现，原本自己写的 fetch 后端接口不需要了，因为 Google 提供的 JS 已经帮我们封装好了<strong>数据发送功能</strong> <code>gtag()</code></p>
+<ul>
+<li>进入 GA4 后台，就可以查看统计数据</li>
+</ul>
+<h4 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h4><ul>
+<li><p>完整架构</p>
+<pre class="line-numbers language-none"><code class="language-none">┌──────────────────────────┐
+│        Pug 前端项目       │
+│                          │
+│    用户点击 Start 按钮    │
+│            ↓             │
+│ gtag(&#39;event&#39;,&#39;start_click&#39;)
+│            ↓             │
+│       Google 的 JS       │
+└────────────┬─────────────┘
+            ↓
+┌──────────────────────────┐
+│       Google 统计服务     │
+│                          │
+│       接收事件数据        │
+│       存储事件数据        │
+│       处理统计数据        │
+│       生成数据报表        │
+└────────────┬─────────────┘
+            ↓
+┌──────────────────────────┐
+│         GA4 后台         │
+│       登录查看数据        │
+└──────────────────────────┘<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+</li>
+<li><p>GA4 到底帮我们省了什么？</p>
+<table>
+<thead>
+<tr>
+<th>工作</th>
+<th>自己实现</th>
+<th>使用 GA4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>前端监听按钮点击</td>
+<td>自己写</td>
+<td>自己写</td>
+</tr>
+<tr>
+<td>前端发送请求</td>
+<td>自己封装</td>
+<td>Google 提供</td>
+</tr>
+<tr>
+<td>后端接收接口</td>
+<td>自己写</td>
+<td>Google 提供</td>
+</tr>
+<tr>
+<td>数据库存储</td>
+<td>自己维护</td>
+<td>Google 提供</td>
+</tr>
+<tr>
+<td>用户识别与去重</td>
+<td>自己实现</td>
+<td>Google 提供基础能力</td>
+</tr>
+<tr>
+<td>数据统计</td>
+<td>自己写 SQL</td>
+<td>Google 提供</td>
+</tr>
+<tr>
+<td>数据可视化</td>
+<td>自己开发</td>
+<td>Google 提供</td>
+</tr>
+<tr>
+<td>页面访问埋点</td>
+<td>自己写</td>
+<td>自动采集</td>
+</tr>
+<tr>
+<td>自定义业务埋点</td>
+<td>自己写</td>
+<td>自己写</td>
+</tr>
+</tbody></table>
+</li>
+<li><p>GA4 提供了很多现成的统计功能：</p>
+<ul>
+<li>网站接入 GA4 后，即使没有额外编写业务埋点代码，也可以采集大量基础数据（<strong>接入 GA4 后，系统默认采集</strong>）<table>
+<thead>
+<tr>
+<th>统计功能</th>
+<th>可以查看的数据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>实时统计</td>
+<td>最近 5 分钟、30 分钟的活跃用户数</td>
+</tr>
+<tr>
+<td>流量统计</td>
+<td>PV、用户数、新用户数、会话次数</td>
+</tr>
+<tr>
+<td>流量来源</td>
+<td>Google、Facebook、直接访问、付费广告等</td>
+</tr>
+<tr>
+<td>用户地区</td>
+<td>国家、地区、城市</td>
+</tr>
+<tr>
+<td>用户设备</td>
+<td>手机、电脑、平板、设备型号</td>
+</tr>
+<tr>
+<td>浏览器统计</td>
+<td>Chrome、Safari、Edge 等</td>
+</tr>
+<tr>
+<td>操作系统</td>
+<td>Android、iOS、Windows 等</td>
+</tr>
+<tr>
+<td>页面统计</td>
+<td>页面浏览量、热门页面、着陆页</td>
+</tr>
+<tr>
+<td>互动统计</td>
+<td>平均互动时长、互动率、跳出率</td>
+</tr>
+<tr>
+<td>用户留存</td>
+<td>用户首次访问后是否再次访问</td>
+</tr>
+<tr>
+<td>事件统计</td>
+<td>某个事件触发了多少次、多少人触发</td>
+</tr>
+<tr>
+<td>转化分析</td>
+<td>完成指定业务目标的用户数量（需要提前采集对应事件并进行相应配置）</td>
+</tr>
+<tr>
+<td>漏斗分析</td>
+<td>用户在哪个操作步骤流失（需要提前采集对应事件并进行相应配置）</td>
+</tr>
+<tr>
+<td>路径分析</td>
+<td>用户访问页面和触发事件的先后顺序</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+</li>
+<li><p><strong>自定义事件</strong></p>
+<ul>
+<li>当 GA4 现有事件无法准确描述自己的业务需求时，就可以自定义事件<ul>
+<li><strong>简单总结：GA4 能自动识别大量通用的网站访问行为，具体的业务行为则需要我们通过埋点告诉它</strong></li>
+<li>在前端仓库，使用<code>gtag()</code>发送</li>
+</ul>
+</li>
+<li>例如我们的性格测试网站：  <table>
+<thead>
+<tr>
+<th>运营需求</th>
+<th>GA4 是否自动统计</th>
+<th>需要额外埋点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每天有多少人访问网站</td>
+<td>✅</td>
+<td>无</td>
+</tr>
+<tr>
+<td>每天有多少次页面浏览</td>
+<td>✅</td>
+<td>无</td>
+</tr>
+<tr>
+<td>用户来自哪个国家</td>
+<td>✅</td>
+<td>无</td>
+</tr>
+<tr>
+<td>用户来自哪个推广渠道</td>
+<td>✅ 基础来源统计</td>
+<td>精细归因需要配置</td>
+</tr>
+<tr>
+<td>用户使用什么设备</td>
+<td>✅</td>
+<td>无</td>
+</tr>
+<tr>
+<td>哪个页面访问量最高</td>
+<td>✅</td>
+<td>无</td>
+</tr>
+<tr>
+<td>用户点击 Start 按钮</td>
+<td>✅</td>
+<td><code>gtag(&#39;event&#39;, &#39;quiz_start&#39;)</code></td>
+</tr>
+<tr>
+<td>用户完成答题</td>
+<td>✅</td>
+<td><code>gtag(&#39;event&#39;, &#39;quiz_complete&#39;)</code></td>
+</tr>
+<tr>
+<td>用户成功生成结果</td>
+<td>✅</td>
+<td><code>gtag(&#39;event&#39;, &#39;generate_success&#39;)</code></td>
+</tr>
+<tr>
+<td>用户点击 Share 按钮</td>
+<td>✅</td>
+<td><code>gtag(&#39;event&#39;, &#39;share_click&#39;)</code></td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+</li>
+<li><p>GA4 常见的埋点函数</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>所属平台</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>gtag()</code></td>
+<td>Google Analytics 4</td>
+<td>用户行为统计</td>
+</tr>
+<tr>
+<td><code>gtag()</code></td>
+<td>Google Ads</td>
+<td>广告转化追踪</td>
+</tr>
+<tr>
+<td><code>fbq()</code></td>
+<td>Facebook &#x2F; Meta Pixel</td>
+<td>Facebook 广告转化追踪</td>
+</tr>
+<tr>
+<td><code>ttq.track()</code></td>
+<td>TikTok Pixel</td>
+<td>TikTok 广告转化追踪</td>
+</tr>
+<tr>
+<td><code>dataLayer.push()</code></td>
+<td>Google Tag Manager</td>
+<td>向数据层传递事件</td>
+</tr>
+<tr>
+<td><code>track()</code></td>
+<td>项目自行封装</td>
+<td>统一管理埋点逻辑</td>
+</tr>
+</tbody></table>
+</li>
+</ul>
+<h2 id="方案三：使用-GTM-GA4"><a href="#方案三：使用-GTM-GA4" class="headerlink" title="方案三：使用 GTM + GA4"></a>方案三：使用 GTM + GA4</h2><h3 id="不使用-GTM，会遇到什么问题"><a href="#不使用-GTM，会遇到什么问题" class="headerlink" title="不使用 GTM，会遇到什么问题"></a>不使用 GTM，会遇到什么问题</h3><p>假设你已经使用 GA4 完成了网站开发且网站已上线</p>
+<ul>
+<li><p>第一天<br>运营说：帮我统计一下 Share 按钮的点击次数</p>
+<p>于是你修改代码。</p>
+<pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript">shareBtn<span class="token punctuation">.</span><span class="token function-variable function">onclick</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token function">gtag</span><span class="token punctuation">(</span><span class="token string">"event"</span><span class="token punctuation">,</span> <span class="token string">"share_click"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+  <span class="token function">share</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>然后：修改代码、Git提交、构建、部署上线</p>
+</li>
+<li><p>第二天<br>运营说：我还想统计 Download 按钮</p>
+<p>你又需要增加代码</p>
+<pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript"><span class="token function">gtag</span><span class="token punctuation">(</span><span class="token string">"event"</span><span class="token punctuation">,</span> <span class="token string">"download_click"</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span></span></code></pre>
+
+<p>然后再次修改代码、Git提交、构建、部署上线</p>
+</li>
+<li><p>第三天<br>运营说：现在我们还需要接入 Facebook Pixel，用来追踪广告转化</p>
+<p>于是你需要引入 Facebook 的 JS，修改之前的点击逻辑</p>
+<pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript">startBtn<span class="token punctuation">.</span><span class="token function-variable function">onclick</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token comment">// GA4</span>
+  <span class="token function">gtag</span><span class="token punctuation">(</span><span class="token string">"event"</span><span class="token punctuation">,</span> <span class="token string">"start_click"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Facebook</span>
+  <span class="token function">fbq</span><span class="token punctuation">(</span><span class="token string">"trackCustom"</span><span class="token punctuation">,</span> <span class="token string">"StartClick"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">startQuiz</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+</li>
+<li><p>第四天<br>运营又说：现在还要接入 TikTok Pixel</p>
+<p>于是你的代码逐渐变成：</p>
+<pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript">startBtn<span class="token punctuation">.</span><span class="token function-variable function">onclick</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token comment">// Google</span>
+  <span class="token function">gtag</span><span class="token punctuation">(</span><span class="token string">"event"</span><span class="token punctuation">,</span> <span class="token string">"start_click"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// Facebook</span>
+  <span class="token function">fbq</span><span class="token punctuation">(</span><span class="token string">"trackCustom"</span><span class="token punctuation">,</span> <span class="token string">"StartClick"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token comment">// TikTok</span>
+  ttq<span class="token punctuation">.</span><span class="token function">track</span><span class="token punctuation">(</span><span class="token string">"ClickButton"</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+  <span class="token function">startQuiz</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ul>
+<p>假设你有 50 个网站，每个网站都有十几个埋点，就会产生大量维护工作。<strong>GTM 就是用来解决这类管理问题的</strong></p>
+<ul>
+<li>你可以把 GTM 理解成一个可以远程配置 JS 脚本和事件监听规则的管理后台</li>
+</ul>
+<h3 id="开始使用-GTM"><a href="#开始使用-GTM" class="headerlink" title="开始使用 GTM"></a>开始使用 GTM</h3><h4 id="第一步：获得-GTM-ID"><a href="#第一步：获得-GTM-ID" class="headerlink" title="第一步：获得 GTM ID"></a>第一步：获得 GTM ID</h4><ul>
+<li>进入 <a target="_blank" rel="noopener" href="https://tagmanager.google.com/">GTM 后台</a>，创建一个网站容器，可获得比如 <code>GTM-ABCDEFG</code></li>
+</ul>
+<h4 id="第二步：前端安装-GTM"><a href="#第二步：前端安装-GTM" class="headerlink" title="第二步：前端安装 GTM"></a>第二步：前端安装 GTM</h4><ul>
+<li><p>在公共模板中引入 GTM 官方提供的安装代码，比如：</p>
+<p>安装代码**<code>gtm.pug</code>**</p>
+<pre class="line-numbers language-pug" data-language="pug"><code class="language-pug"><span class="token tag">script</span><span class="token punctuation">.</span><span class="token multiline-script">
+    <span class="token punctuation">(</span><span class="token keyword">function</span><span class="token punctuation">(</span><span class="token parameter">w<span class="token punctuation">,</span>d<span class="token punctuation">,</span>s<span class="token punctuation">,</span>l<span class="token punctuation">,</span>i</span><span class="token punctuation">)</span><span class="token punctuation">&#123;</span>
+        w<span class="token punctuation">[</span>l<span class="token punctuation">]</span><span class="token operator">=</span>w<span class="token punctuation">[</span>l<span class="token punctuation">]</span><span class="token operator">||</span><span class="token punctuation">[</span><span class="token punctuation">]</span><span class="token punctuation">;</span>
+
+        w<span class="token punctuation">[</span>l<span class="token punctuation">]</span><span class="token punctuation">.</span><span class="token function">push</span><span class="token punctuation">(</span><span class="token punctuation">&#123;</span>
+            <span class="token string-property property">'gtm.start'</span><span class="token operator">:</span><span class="token keyword">new</span> <span class="token class-name">Date</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">.</span><span class="token function">getTime</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">,</span>
+            <span class="token literal-property property">event</span><span class="token operator">:</span><span class="token string">'gtm.js'</span>
+        <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+        <span class="token keyword">var</span> f<span class="token operator">=</span>d<span class="token punctuation">.</span><span class="token function">getElementsByTagName</span><span class="token punctuation">(</span>s<span class="token punctuation">)</span><span class="token punctuation">[</span><span class="token number">0</span><span class="token punctuation">]</span><span class="token punctuation">,</span>
+            j<span class="token operator">=</span>d<span class="token punctuation">.</span><span class="token function">createElement</span><span class="token punctuation">(</span>s<span class="token punctuation">)</span><span class="token punctuation">,</span>
+            dl<span class="token operator">=</span>l<span class="token operator">!=</span><span class="token string">'dataLayer'</span><span class="token operator">?</span><span class="token string">'&amp;l='</span><span class="token operator">+</span>l<span class="token operator">:</span><span class="token string">''</span><span class="token punctuation">;</span>
+
+        j<span class="token punctuation">.</span>async<span class="token operator">=</span><span class="token boolean">true</span><span class="token punctuation">;</span>
+
+        j<span class="token punctuation">.</span>src<span class="token operator">=</span><span class="token string">'https://www.googletagmanager.com/gtm.js?id='</span><span class="token operator">+</span>i<span class="token operator">+</span>dl<span class="token punctuation">;</span>
+
+        f<span class="token punctuation">.</span>parentNode<span class="token punctuation">.</span><span class="token function">insertBefore</span><span class="token punctuation">(</span>j<span class="token punctuation">,</span>f<span class="token punctuation">)</span><span class="token punctuation">;</span>
+
+    <span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">(</span>window<span class="token punctuation">,</span>document<span class="token punctuation">,</span><span class="token string">'script'</span><span class="token punctuation">,</span><span class="token string">'dataLayer'</span><span class="token punctuation">,</span><span class="token string">'GTM-ABCDEFG'</span><span class="token punctuation">)</span><span class="token punctuation">;</span></span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<p>公共组件**<code>layout.pug</code>**</p>
+<pre class="line-numbers language-pug" data-language="pug"><code class="language-pug"><span class="token doctype">doctype html</span>
+<span class="token tag">html</span>
+    <span class="token tag">head</span>
+        <span class="token keyword">include analytics.pug</span>
+        <span class="token keyword">include gtm.pug</span>
+    <span class="token tag">body</span>
+        <span class="token keyword">block content</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ul>
+<h4 id="第三步：进入-GTM-后台配置"><a href="#第三步：进入-GTM-后台配置" class="headerlink" title="第三步：进入 GTM 后台配置"></a>第三步：进入 GTM 后台配置</h4><ul>
+<li>前端代码就变成了这样</li>
+</ul>
+<pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript">startBtn<span class="token punctuation">.</span><span class="token function-variable function">onclick</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token function">startQuiz</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span>
+
+shareBtn<span class="token punctuation">.</span><span class="token function-variable function">onclick</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token function">share</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span>
+
+downloadBtn<span class="token punctuation">.</span><span class="token function-variable function">onclick</span> <span class="token operator">=</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token function">download</span><span class="token punctuation">(</span><span class="token punctuation">)</span><span class="token punctuation">;</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+
+<ul>
+<li><p>没有 <code>gtag(...)</code>，也没有<code>dataLayer.push(...)</code></p>
+</li>
+<li><p>在GTM 后台配置和发布</p>
+<ul>
+<li>配置变量（Variables），用于获取前端传递的参数</li>
+<li>配置触发器，用于监听前端的 dataLayer.push() 事件</li>
+<li>配置标签（Tags），用于将监听到的事件发送给 GA4</li>
+<li>预览并发布</li>
+</ul>
+<pre class="line-numbers language-none"><code class="language-none">用户点击 Start
+    ↓
+GTM 监听到点击事件
+    ↓
+发现点击元素的 ID 是 startBtn
+    ↓
+符合后台配置的触发条件
+    ↓
+发送 start_click 给 GA4
+    ↓
+GA4 后台展示数据<span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></code></pre>
+</li>
+<li><p>配置逻辑大致相当于</p>
+<pre class="line-numbers language-javascript" data-language="javascript"><code class="language-javascript">document<span class="token punctuation">.</span><span class="token function">addEventListener</span><span class="token punctuation">(</span><span class="token string">"click"</span><span class="token punctuation">,</span> <span class="token keyword">function</span> <span class="token punctuation">(</span><span class="token parameter">e</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+  <span class="token keyword">if</span> <span class="token punctuation">(</span>e<span class="token punctuation">.</span>target<span class="token punctuation">.</span>id <span class="token operator">===</span> <span class="token string">"startBtn"</span><span class="token punctuation">)</span> <span class="token punctuation">&#123;</span>
+    <span class="token comment">// 执行配置的统计标签</span>
+  <span class="token punctuation">&#125;</span>
+<span class="token punctuation">&#125;</span><span class="token punctuation">)</span><span class="token punctuation">;</span><span aria-hidden="true" class="line-numbers-rows"><span></span><span></span><span></span><span></span><span></span></span></code></pre></li>
+</ul>
+<p><strong>整个过程前端仓库没有修改一行代码，也没有重新构建和部署</strong></p>
+<h1 id="其他埋点工具"><a href="#其他埋点工具" class="headerlink" title="其他埋点工具"></a>其他埋点工具</h1><p>其他埋点方案及工具推荐</p>
+<table>
+<thead>
+<tr>
+<th>你想弄清楚什么</th>
+<th>可以选什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户滚动到开始按钮附近了吗？</td>
+<td><a target="_blank" rel="noopener" href="https://clarity.microsoft.com/">Microsoft Clarity</a> 的热力图和会话回放。先设置敏感内容遮罩</td>
+</tr>
+<tr>
+<td>用户常走哪条路径，之后还会回来吗？</td>
+<td><a target="_blank" rel="noopener" href="https://posthog.com/docs/product-analytics">PostHog</a> 的自动采集、路径、漏斗和留存分析</td>
+</tr>
+<tr>
+<td>想把网站统计系统放在自己的服务器上？</td>
+<td><a target="_blank" rel="noopener" href="https://matomo.org/what-is-on-premise/">Matomo On-Premise</a> 支持自行部署</td>
+</tr>
+<tr>
+<td>页面打开慢，还是后端经常报错？</td>
+<td><a target="_blank" rel="noopener" href="https://developers.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> 看网页性能，<a target="_blank" rel="noopener" href="https://developers.cloudflare.com/analytics/analytics-engine/">Workers Analytics Engine</a> 可记录自定义耗时和错误趋势</td>
+</tr>
+</tbody></table>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://lqh1003.github.io">sara</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://lqh1003.github.io/2026/12/28/%E5%9F%8B%E7%82%B9/">https://lqh1003.github.io/2026/12/28/埋点/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://lqh1003.github.io" target="_blank">😊Saraの记录</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/GA4/">GA4</a><a class="post-meta__tags" href="/tags/GTM/">GTM</a></div><div class="post-share"><div class="social-share" data-image="/images/%E5%9F%8B%E7%82%B9/cover.webp" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/28/%E5%B9%BF%E5%91%8A/" title="广告"><img loading="lazy" decoding="async" width="1672" height="941" srcset="/thumbs/240/images/%E5%B9%BF%E5%91%8A/cover.jpg.webp 240w, /thumbs/480/images/%E5%B9%BF%E5%91%8A/cover.jpg.webp 480w, /thumbs/840/images/%E5%B9%BF%E5%91%8A/cover.jpg.webp 840w, /images/%E5%B9%BF%E5%91%8A/cover.jpg 1672w" sizes="auto, (max-width: 768px) 100vw, (min-width: 2000px) 25vw, 400px" class="cover" src="/images/%E5%B9%BF%E5%91%8A/cover.jpg" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">广告</div></div><div class="info-2"><div class="info-item-1">Google Ads、AdSense 与 GAM 有什么区别？GAM、Google Ads、Google AdSense 都是 Google 广告生态中的产品，但它们分别负责不同的业务。  推广自己的网站时，你是广告主（Advertiser），可以通过 Google Ads 付费投放广告 在自己的网站上展示广告时，你是发布商（Publisher），可以用 AdSense 变现，或用 Google Ad Manager（GAM）管理广告资源和投放规则  Ads 是英文 advertisements（广告）的简称 五个常见平台分别做什么？   产品 主要用途 用性格测试网站举例    Google Ads 广告投放 花钱推广网站，吸引用户来做测试   Google AdSense 网站广告变现 在结果页展示广告，获得收益   Google Ad Manager（GAM） 管理广告资源与投放 决定哪些广告可以展示在首页、答题页和结果页   Google Analytics 4（GA4） 用户行为分析&#x2F;数据统计分析 看有多少人点击 Start、完成答题、生成结果   Googl...</div></div></div></a><a class="pagination-related" href="/2026/07/09/%E4%BA%86%E8%A7%A3-AI-Agent/" title="了解 AI Agent"><img loading="lazy" decoding="async" width="1672" height="941" srcset="/thumbs/240/images/%E4%BA%86%E8%A7%A3-AI-Agent/cover.webp.webp 240w, /thumbs/480/images/%E4%BA%86%E8%A7%A3-AI-Agent/cover.webp.webp 480w, /thumbs/840/images/%E4%BA%86%E8%A7%A3-AI-Agent/cover.webp.webp 840w, /images/%E4%BA%86%E8%A7%A3-AI-Agent/cover.webp 1672w" sizes="auto, (max-width: 768px) 100vw, (min-width: 2000px) 25vw, 400px" class="cover" src="/images/%E4%BA%86%E8%A7%A3-AI-Agent/cover.webp" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">了解 AI Agent</div></div><div class="info-2"><div class="info-item-1">用过的 “AI” OpenAI Codex： Codex 不是一个聊天机器人，而是一个专门面向软件开发的 Agent，是 OpenAI 提供的 Coding Agent 产品   Cursor Agent： 它是 Agent，而不仅是 Chat 聊天机器人   AI助手(聊天机器人)： deepseek chatgpt 豆包 …    未来 5～10 年，技术发展的主线如果站在 2026 年来看，技术行业已经进入了一个新的阶段：AI 不再只是一个行业，而是成为所有行业的基础设施。 未来 5～10 年，技术发展的主线可以概括为一句话：AI Agent + 云计算 + 数据 + 自动化，将重塑软件开发和企业运营。 AI 从”工具”进入”员工”阶段（最大的趋势） 2023 年以前  AI 主要是： ChatGPT Midjourney Copilot都是辅助工具     现在正在进入：  AI Agent（智能代理）   例如，Cursor 已经可以：  修改整个项目 自动修 Bug 自动写测试 自动提交代码   未来：  一个 Agent 可以完成：产品需求 → 设计数据库 → 写接...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="waline-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/theme_images/avatar.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">sara</div><div class="author-info-description"></div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">31</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">50</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">15</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/xxxxxx"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">This is my Blog</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%98%AF%E5%9F%8B%E7%82%B9"><span class="toc-number">1.</span> <span class="toc-text">什么是埋点</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9E%E7%8E%B0"><span class="toc-number">2.</span> <span class="toc-text">实现</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E4%B8%AA-Pug-%E9%A1%B9%E7%9B%AE"><span class="toc-number">2.1.</span> <span class="toc-text">一个 Pug 项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%B8%80%EF%BC%9A%E8%87%AA%E5%B7%B1%E5%86%99%E6%8E%A5%E5%8F%A3"><span class="toc-number">2.2.</span> <span class="toc-text">方案一：自己写接口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%BA%8C%EF%BC%9A%E7%9B%B4%E6%8E%A5%E4%BD%BF%E7%94%A8-GA4"><span class="toc-number">2.3.</span> <span class="toc-text">方案二：直接使用 GA4</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E7%90%86%E8%A7%A3-GA4"><span class="toc-number">2.3.1.</span> <span class="toc-text">理解 GA4</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8-GA4"><span class="toc-number">2.3.2.</span> <span class="toc-text">使用 GA4</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E8%8E%B7%E5%BE%97-GA4-ID"><span class="toc-number">2.3.2.1.</span> <span class="toc-text">第一步：获得 GA4 ID</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E5%9C%A8-Pug-%E4%B8%AD%E5%BC%95%E5%85%A5-Google-%E6%8F%90%E4%BE%9B%E7%9A%84-JS"><span class="toc-number">2.3.2.2.</span> <span class="toc-text">第二步：在 Pug 中引入 Google 提供的 JS</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E5%AE%9E%E7%8E%B0%E6%8C%89%E9%92%AE%E7%82%B9%E5%87%BB%E5%9F%8B%E7%82%B9"><span class="toc-number">2.3.2.3.</span> <span class="toc-text">第三步：实现按钮点击埋点</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-number">2.3.2.4.</span> <span class="toc-text">总结</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%96%B9%E6%A1%88%E4%B8%89%EF%BC%9A%E4%BD%BF%E7%94%A8-GTM-GA4"><span class="toc-number">2.4.</span> <span class="toc-text">方案三：使用 GTM + GA4</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%8D%E4%BD%BF%E7%94%A8-GTM%EF%BC%8C%E4%BC%9A%E9%81%87%E5%88%B0%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="toc-number">2.4.1.</span> <span class="toc-text">不使用 GTM，会遇到什么问题</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%BC%80%E5%A7%8B%E4%BD%BF%E7%94%A8-GTM"><span class="toc-number">2.4.2.</span> <span class="toc-text">开始使用 GTM</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E6%AD%A5%EF%BC%9A%E8%8E%B7%E5%BE%97-GTM-ID"><span class="toc-number">2.4.2.1.</span> <span class="toc-text">第一步：获得 GTM ID</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E6%AD%A5%EF%BC%9A%E5%89%8D%E7%AB%AF%E5%AE%89%E8%A3%85-GTM"><span class="toc-number">2.4.2.2.</span> <span class="toc-text">第二步：前端安装 GTM</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%AC%AC%E4%B8%89%E6%AD%A5%EF%BC%9A%E8%BF%9B%E5%85%A5-GTM-%E5%90%8E%E5%8F%B0%E9%85%8D%E7%BD%AE"><span class="toc-number">2.4.2.3.</span> <span class="toc-text">第三步：进入 GTM 后台配置</span></a></li></ol></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%85%B6%E4%BB%96%E5%9F%8B%E7%82%B9%E5%B7%A5%E5%85%B7"><span class="toc-number">3.</span> <span class="toc-text">其他埋点工具</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/%E5%B9%BF%E5%91%8A/" title="广告">广告</a><time datetime="2026-12-28T15:38:11.000Z" title="发表于 2026-12-28 15:38:11">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/28/%E5%9F%8B%E7%82%B9/" title="埋点">埋点</a><time datetime="2026-12-28T11:19:41.000Z" title="发表于 2026-12-28 11:19:41">2026-12-28</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/07/09/%E4%BA%86%E8%A7%A3-AI-Agent/" title="了解 AI Agent">了解 AI Agent</a><time datetime="2026-07-09T16:52:54.000Z" title="发表于 2026-07-09 16:52:54">2026-07-09</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/05/25/Cloudflare/" title="Cloudflare">Cloudflare</a><time datetime="2026-05-25T10:44:26.000Z" title="发表于 2026-05-25 10:44:26">2026-05-25</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/01/30/%E4%B8%BAGitHub%E8%B4%A6%E5%8F%B7%E7%94%9F%E6%88%90SSH%E5%AF%86%E9%92%A5/" title="为GitHub账号生成SSH密钥">为GitHub账号生成SSH密钥</a><time datetime="2026-01-30T10:16:18.000Z" title="发表于 2026-01-30 10:16:18">2026-01-30</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/theme_images/footer.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;2025 - 2026 By sara</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.4.2</a></span></div><div class="footer_custom_text">Hi, 欢迎来到我的 <a href="/">博客</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  let initFn = window.walineFn || null
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = null
+
+  const destroyWaline = ele => ele.destroy()
+
+  const initWaline = (Fn, el = document, path = window.location.pathname) => {
+    const waline = Fn({
+      el: el.querySelector('#waline-wrap'),
+      serverURL: 'https://lqh-blog-comments.vercel.app',
+      pageview: true,
+      dark: 'html[data-theme="dark"]',
+      comment: false,
+      ...option,
+      path: isShuoshuo ? path : (option && option.path) || path
+    })
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyWaline = () => {
+        destroyWaline(waline)
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const loadWaline = (el, path) => {
+    if (initFn) initWaline(initFn, el, path)
+    else {
+      btf.getCSS('https://cdn.jsdelivr.net/npm/@waline/client/dist/waline.min.css')
+        .then(() => import('https://cdn.jsdelivr.net/npm/@waline/client/dist/waline.min.js'))
+        .then(({ init }) => {
+          initFn = init || Waline.init
+          initWaline(initFn, el, path)
+          window.walineFn = initFn
+        })
+    }
+  }
+
+  if (isShuoshuo) {
+    'Waline' === 'Waline'
+      ? window.shuoshuoComment = { loadComment: loadWaline } 
+      : window.loadOtherComment = loadWaline
+    return
+  }
+
+  if ('Waline' === 'Waline' || !false) {
+    if (false) btf.loadComment(document.getElementById('waline-wrap'),loadWaline)
+    else setTimeout(loadWaline, 0)
+  } else {
+    window.loadOtherComment = loadWaline
+  }
+})()</script></div><script src="/js/live2d-toggle.js"></script><script defer="defer" id="ribbon" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/canvas-ribbon.min.js" size="150" alpha="0.6" zIndex="-1" mobile="false" data-click="false"></script><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/activate-power-mode.min.js"></script><script>POWERMODE.colorful = true;
+POWERMODE.shake = false;
+POWERMODE.mobile = false;
+document.body.addEventListener('input', POWERMODE);
+</script><script id="click-show-text" src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/dist/click-show-text.min.js" data-mobile="false" data-text="厉害,强,好,wonderful,点赞,Great,棒,Good,精彩" data-fontsize="15px" data-random="false" async="async"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="搜索文章" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/js/search/local-search.js"></script></div></div><script src="/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"pluginRootPath":"live2dw/","pluginJsPath":"lib/","pluginModelPath":"assets/","tagMode":false,"use":"live2d-widget-model-hibiki","display":{"position":"left","width":230,"height":370,"hOffset":50,"vOffset":0,"zIndex":100},"mobile":{"show":false,"scale":0.5},"log":false});</script></body></html>
