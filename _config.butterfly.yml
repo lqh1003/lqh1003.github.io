@@ -500,8 +500,8 @@ search:
   # Local Search
   local_search:
     enable: true
-    # 在页面加载时预加载搜索数据
-    preload: true
+    # 打开搜索框时再加载索引
+    preload: false
     # 显示每篇文章的前 n 个结果，设置为 -1 则显示所有结果
     top_n_per_article: 1
     # 将 html 字符串取消转义，使其变为可读的字符串。

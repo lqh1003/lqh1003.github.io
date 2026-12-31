@@ -1,12 +1,12 @@
 ---
-title: Hexo搭建个人博客Github-分享
+title: 用 Hexo 搭建个人博客（GitHub）
 date: 2026-01-29 10:56:54
 tags:
     - hexo
     - github
-    - Github Pages
+    - GitHub Pages
 categories: Hexo
-cover: /images/Hexo搭建个人博客Github-分享/cover.png # 封面图
+cover: /images/Hexo搭建个人博客Github-分享/cover.webp # 封面图
 ---
 
 ## 📌 博客链接分享
@@ -67,9 +67,9 @@ cover: /images/Hexo搭建个人博客Github-分享/cover.png # 封面图
     - MongoDB 非关系型（文档型）
     - SQLite 轻量关系型
 + **辅助工具**
-    - 接口调试：Postman/ApiFox
+    - 接口调试：Postman/Apifox
     - 数据库管理：Navicat/DBeaver（可视化操作 MySQL/MongoDB，比命令行友好）、SQLite Studio（SQLite 专用）
-    - 跨域调试：VS Code 插件 CORS Everywhere，或后端配置 Cors 跨域
+    - 跨域调试：VS Code 插件 CORS Everywhere，或后端配置 CORS 跨域
     - 本地服务代理：Nginx（本地模拟生产环境，配置前端 / 后端反向代理）
 
 ## ✅ 为什么选 Hexo？
@@ -188,12 +188,12 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
   ![](/images/Hexo搭建个人博客Github-分享/hexo_1.png)
 
 - **本地预览效果**
-  ![](/images/Hexo搭建个人博客Github-分享/hexo_preview.png)
+  ![](/images/Hexo搭建个人博客Github-分享/hexo_preview.webp)
 
 
 ## 📊 博客部署
-### 🔹为什么选 Github 托管服务🔹
-**代码托管平台**：Gitee、极狐GitLab、Github、腾讯云Coding ...
+### 🔹为什么选 GitHub 托管服务🔹
+**代码托管平台**：Gitee、极狐GitLab、GitHub、腾讯云Coding ...
 - **🌐 Gitee**
   - **Gitee 的版本结构**
     - ✅ Gitee 社区版（免费）：SaaS 在线服务（在线账号），永久免费，个人/小团队用
@@ -211,8 +211,8 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
       - 超出后计费（阶梯价，很便宜），个人博客月均通常 几元到十几元
     - 相比较于 Gitee Pages，需要**腾讯云账号**
   
-- **🌐 Gitlab**
-  - **Gitlab 的版本结构**
+- **🌐 GitLab**
+  - **GitLab 的版本结构**
     - ✅ 在线 SaaS 服务 (在线账号)
       - 无需安装、注册即用、官方运维、按订阅付费
       - **无永久免费个人版，仅提供 90 天免费试用**，💰到期需付费或迁移
@@ -224,11 +224,11 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
         - Ultimate 层级（付费，最高级），大型企业、对安全与合规要求高的组织
 
   - **[gitlab.com](https://gitlab.com) (GitLab 国际版)**
-    - 全球版，但是 2025.09.07 已停止向大陆内地提供服务（未迁移账号永久删除），服务器在海外
-  - **[gitlab.cn](https://gitlab.cn) / [jihulab.com](https://jihulab.com) (极狐 Gitlab)** 
+    - 全球版，但是 2025.09.07 已停止向中国大陆提供服务（未迁移账号永久删除），服务器在海外
+  - **[gitlab.cn](https://gitlab.cn) / [jihulab.com](https://jihulab.com) (极狐 GitLab)**
     - 极狐是 GitLab 在中国的独家授权运营方，服务器在内地
     - 无永久免费个人版，仅提供 90 天免费试用💰
-  - **[gitlab.hk](https://gitlab.hk)** — 与极狐 Gitlab 一样的策略，链接不太稳定
+  - **[gitlab.hk](https://gitlab.hk)** — 与极狐 GitLab 一样的策略，链接不太稳定
     - 极狐 GitLab 面向香港及国际市场，服务器在香港
     - 无永久免费个人版，仅提供 90 天免费试用💰
 
@@ -237,7 +237,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     - 核心可以总结为：按 “个人/组织”+“免费/付费” 划分，分为 Free（免费）、Team（团队）、Enterprise（企业）三大核心版本，且所有版本都基于 SaaS 模式（无自托管开源版）
   - ✅ GitHub Free（免费版）「[github.com](https://github.com)」
     - 个人开发者、开源项目、小型团队的基础版本，永久免费
-    - Github Pages，自动化工作流 Actions 2000 分钟/月，用完流水线暂停至次月重置，对个人足够（比如：部署博客、小项目 CI/CD，单次任务通常几分钟）
+    - GitHub Pages，自动化工作流 Actions 2000 分钟/月，用完流水线暂停至次月重置，对个人足够（比如：部署博客、小项目 CI/CD，单次任务通常几分钟）
   - GitHub Team（团队版，付费）
     - 中小团队、需要高级协作与安全能力的组织，按用户/月订阅
   - GitHub Enterprise（企业版，付费）
@@ -255,7 +255,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     - 将本地仓库 `my-blog` 的代码复制到新仓库`用户名.github.io`
     - 配置 `_config.yml` 的 `repository` 为新仓库地址
     - 配置 `_config.yml` 的 `url`
-      ```bash
+      ```yaml
         # 配置 url 和 root （绝对不能错！）
         url: https://用户名.github.io  # 不配置线上链接可能排版混乱
         root: /  # 如果需要则可以配置，若博客部署在子目录（如xxx.github.io/blog），填 /blog/
@@ -280,13 +280,13 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
   ```
   ![](/images/Hexo搭建个人博客Github-分享/hexo_origin_first_commit.png)
 
-- **开始配置 Github Actions**
+- **开始配置 GitHub Actions**
 
   - 在 Hexo 项目根目录，按路径 **`.github/workflows/deploy.yml`** 创建配置文件
     - xxx.yml 文件名可以自定义，**当把本地内容推送到远程仓库，github 会自动识别到`.github/workflows/`这个目录和目录下的 yml 文件**
     - ✅ 推送成功之后，在 Actions 下就可以看见 **commit** 和 **工作流** 记录 (不管是成功的还是失败的)
 
-    ```yml
+    ```yaml
     name: 部署到GitHub Pages
 
     # 关键：添加权限配置，允许 Actions 写入仓库内容
@@ -325,7 +325,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
           - name: 将静态文件部署到GitHub Pages分支
             uses: peaceiris/actions-gh-pages@v4 # 第三方动作：简化 Pages 部署with
             with:
-              github_token: ${{ secrets.GITHUB_TOKEN }} # 部署授权：使用GitHub内置秘钥(无需手动生成，自动生效)
+              github_token: ${{ secrets.GITHUB_TOKEN }} # 部署授权：使用GitHub内置密钥(无需手动生成，自动生效)
               publish_dir: ./public  # 待部署的静态文件目录（Hexo 生成的 public 目录）
               publish_branch: gh-pages # 目标分支(GitHub Pages读取的分支，与源分支 main 区分)
               force_orphan: true # 可选：强制创建独立分支，避免历史冲突
@@ -338,10 +338,10 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
   - 然后代码提交/推送到 github 远程：`git push` 或 `git push -u origin main`
     - 触发条件：当且仅当代码推送到 main 分支时触发部署（main 分支是自己配置的源码分支）
 
-  - ⚡项目的 GitHub Actions 配置文件 deploy.yml 在 commit + 推送到远程后，定要检查 GitHub Actions 工作流是否触发且触发成功
+  - ⚡项目的 GitHub Actions 配置文件 deploy.yml 在 commit + 推送到远程后，一定要检查 GitHub Actions 工作流是否触发且触发成功
     - 状态：绿色对勾(成功)、红色叉号(失败)、无记录(未触发)
     - 这条 commit 是告诉 GitHub「有一个自动化工作流要执行」
-      - 如果工作流 **没有自动触发（或触发后失败）**，就也不会自动创建目标分支`gh-pages`，也不会生成/推送静态文件到目标分支`gh-pages`
+      - 如果工作流 **没有自动触发（或触发后失败）**，也不会自动创建目标分支`gh-pages`，也不会生成/推送静态文件到目标分支`gh-pages`
       - 如果工作流触发成功，`Settings` → `Pages` → 切换分支为目标分支`gh-pages` → 此时Actions下会再出现一条工作流，对应的分支正是目标分支 → 等待成功就可以打开博客链接了
     - Hexo+GitHub Actions 的核心是：**推送源码 → Actions 自动构建静态文件 → Actions 将静态文件推送到指定分支（如gh-pages）→ Pages 关联该分支提供访问**
 
@@ -356,7 +356,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     ![](/images/Hexo搭建个人博客Github-分享/hexo_origin_third_commit.png)
    
   - GitHub Pages 里的「目标分支」是需要先存在（由 Actions 创建/手动创建），再到 Pages 设置里手动关联，才会在下拉框中显示，不会凭空出现⚠️
-    - 第一次 deploy.yml 配置文件推送到远程，工作流触发但执行失败了，Github Pages 下没有创建目标分支 `gh-pages`
+    - 第一次 deploy.yml 配置文件推送到远程，工作流触发但执行失败了，GitHub Pages 下没有创建目标分支 `gh-pages`
     - 第二次 工作流执行成功了， 目标分支也会被 Action 自动创建 (还需要再去手动关联目标分支)
 
 - 配置 **GitHub Pages** 关联的目标分支🔗
@@ -369,7 +369,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     - 点击 `Save`，GitHub 会自动识别 Pages 资源
       ![](/images/Hexo搭建个人博客Github-分享/hexo-ghPages.png)
 
-  - Github Pages 分支修改且 `Save` 之后再次查看部署进度（多一条工作流、分支也变成 gh-pages）
+  - GitHub Pages 分支修改且 `Save` 之后再次查看部署进度（多一条工作流、分支也变成 gh-pages）
     ![](/images/Hexo搭建个人博客Github-分享/hexo-ghPages1.png)
 
   - （成功之后）点击进入日志记录可以看到博客链接 `https://用户名.github.io`（大概延迟等待 1-5 分钟可以看到内容）
@@ -391,7 +391,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     hexo s
   ```
 - 新建 `.gitignore` 文件，若本身已存在则跳过
-  ```bash
+  ```gitignore
     .DS_Store
     Thumbs.db
     db.json
@@ -402,7 +402,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     _multiconfig.yml
   ```
 - 配置 `_config.yml` 的 `repository` 为新仓库地址
-  ```bash
+  ```yaml
     deploy:
       type: git
       repository: git@github.com:liqinghua-ty/liqinghua-ty.github.io.git
@@ -445,13 +445,13 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     - 作者、语言设置
     - 导航栏设置
     - ...
-    ```bash
+    ```yaml
       # ico 图
       favicon: /theme_images/f.ico
 
       # 头像
       avatar:
-        img: /theme_images/avatar.png
+        img: /theme_images/avatar.jpg
         effect: true # 头像会一直转圈
 
       # 页脚背景图
@@ -463,20 +463,20 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
       background: '#49b1f594'
 
       # 顶部图(文章页/首页/分类页/归档页... 顺序和优先级不同)
-      index_img： ''
-      default_top_img： ''
-      archive_img： ''
-      category_img： ''
+      index_img: ''
+      default_top_img: ''
+      archive_img: ''
+      category_img: ''
 
-      # 文章的封面图，下载文章顶部的cover
-      cover: /images/Hexo搭建个人博客Github-分享/cover.png # 封面图
+      # 文章的封面图，写在文章顶部的 cover 字段中
+      cover: /images/Hexo搭建个人博客Github-分享/cover.webp # 封面图
     ```
   - 2. 创建导航栏、路由
     - 创建文件：
       - 归档: /archives 已存在
       - 标签: /tags 、分类: /categories 两个路由已存在，在/source/目录下创建路由同名文件夹
         - 新建 `/tags/index.md` 文件
-          ```bash
+          ```yaml
           ---
           title: 标签
           date: 2026-01-29 10:18:56
@@ -487,7 +487,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
           ---
           ```
         - 新建 `/categories/index.md` 文件
-          ```bash
+          ```yaml
           ---
           title: 分类
           date: 2026-01-29 10:18:56
@@ -498,7 +498,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
 
       - 其他路由可自定义，比如：说说
         - 新建 `/shuoshuo/index.md `文件
-        ```bash
+        ```yaml
         ---
         title: 说说
         date: 2026-01-29 10:18:56
@@ -507,7 +507,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
         ---
         ```
     - 配置菜单路由 `_config.butterfly.yml`
-    ```bash
+    ```yaml
     menu:
       首页: / || fas fa-home
       页面 || fas fa-book:
@@ -516,8 +516,8 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
         分类: /categories/ || fas fa-folder-open
       说说: /shuoshuo/ || fas fa-link
     ```
-  - 更多主题配置可以自行解锁，大概的修改后的效果：
-  ![](/images/Hexo搭建个人博客Github-分享/hexo-theme-set.png)
+  - 更多主题配置可以自行解锁，修改后的大致效果：
+  ![](/images/Hexo搭建个人博客Github-分享/hexo-theme-set.webp)
 
 ### 🔹增加看板娘（Live2D 动态人物）🔹
 - 安装依赖，根据喜好从[Live2D 模型开源仓库](https://github.com/imuncle/live2d)选择模型
@@ -528,7 +528,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     npm install --save live2d-widget-model-hibiki
   ```
 - `_config.yml` 中增加一段配置
-  ```bash
+  ```yaml
   live2d:
     pluginRootPath: live2dw/
     pluginJsPath: lib/
@@ -652,7 +652,7 @@ Windows/macOS/Linux 三大系统，以下都是Windows系统的安装流程。
     ```
 
   - 在 `_config.butterfly.yml` 主题配置文件找到 `inject` 或 `custom_js`相关配置，添加上述脚本引用
-    ```bash
+    ```yaml
     # 以 Butterfly 主题为例
     inject:
       head:

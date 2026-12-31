@@ -5,6 +5,6 @@ tags:
     - Webpack
     - Vite
 categories: Javascript
-cover: /images/Webpack、Vite对比/cover.jpg # 封面图
+cover: /images/Webpack、Vite对比/cover.webp # 封面图
 ---
 

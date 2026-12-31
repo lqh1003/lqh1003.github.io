@@ -26,7 +26,10 @@
     "hexo-server": "^3.0.0",
     "hexo-theme-butterfly": "^5.4.2",
     "hexo-theme-landscape": "^1.0.0",
-    "live2d-widget-model-hibiki": "^1.0.5"
+    "live2d-widget-model-hibiki": "^1.0.5",
+    "prismjs": "1.30.0",
+    "sharp": "0.33.5",
+    "terser": "5.51.2"
   },
   "devDependencies": {
     "hexo-deployer-git": "^4.0.0"

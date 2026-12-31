@@ -1,5 +1,5 @@
 ---
-title: Hexo搭建个人博客-Gitlab
+title: 用 Hexo 搭建个人博客（GitLab）
 date: 2025-07-23 12:07:48
 tags:
   - hexo
@@ -13,8 +13,8 @@ categories: Hexo # 分类
 ## 搭建开发环境(安装 node.js)
 
 ```bash
-npm - v
-node - v # 检查是否安装完成
+npm -v
+node -v # 检查是否安装完成
 ```
 
 ## 安装博客框架 hexo 脚手架
@@ -26,7 +26,7 @@ npm install -g hexo-cli
 ## 切换到国内镜像源
 
 ```bash
-npm config set https://registry.npmmirror.com  # 淘宝镜像源(安装更快)
+npm config set registry https://registry.npmmirror.com  # 淘宝镜像源(安装更快)
 ```
 
 ## 搭建博客项目
@@ -38,7 +38,7 @@ npm i
 hexo server   # 本地预览博客，默认端口 4000，简写 hexo s
 ```
 
-![](/images/Hexo搭建个人博客-Gitlab/hexo_init.png)
+![](/images/Hexo搭建个人博客-Gitlab/hexo_init.webp)
 
 ## 代码托管到 gitlab
 
@@ -52,7 +52,7 @@ hexo server   # 本地预览博客，默认端口 4000，简写 hexo s
   ```
 
 - 配置 Hexo 部署
-  - 安装 Gitlab Pages 部署插件 npm install hexo-deployer-git -D (hexo deploy 命令用到该插件)
+  - 安装 GitLab Pages 部署插件 npm install hexo-deployer-git -D (hexo deploy 命令用到该插件)
   - 修改  _config.yml  文件中的部署配置
 
   ```yaml
@@ -85,17 +85,17 @@ hexo server   # 本地预览博客，默认端口 4000，简写 hexo s
 
 ## 【注意】
 
-- 如果在 Gitlab 没有找到 Pages，检查一下`仓库`以及`仓库所在项目组`的权限是否是最高权限且公开(Public)的
+- 如果在 GitLab 没有找到 Pages，检查一下`仓库`以及`仓库所在项目组`的权限是否是最高权限且公开(Public)的
 
 - 第一次推送代码到远程，我构建失败了(在 Build → Pipelines 下可以查看构建状态)
-  - 找到构建失败的原因(我是因为需要进行账号或者身份认证认证)，解决之后重新推送代码即可
+  - 找到构建失败的原因(我是因为需要进行账号或者身份认证)，解决之后重新推送代码即可
     ![](/images/Hexo搭建个人博客-Gitlab/gitRuning0.png)
 - 新增一篇博客内容
   - 执行 "hexo new post 文章标题 xxx" 创建一篇新博客
     ![](/images/Hexo搭建个人博客-Gitlab/firstBlog.png)
-  - 本地预览效果：`hexo clean; hexo g; hexo d; hexo s`
-  - 推送到远程【每次推送代码会自动触发管道 CI/CI】
-    - 当状态 Runing → Passed，即构建成功，刷新线上博客即可看到
+  - 本地预览效果：`hexo clean; hexo g; hexo s`
+  - 推送到远程【每次推送代码会自动触发管道 CI/CD】
+    - 当状态 Running → Passed，即构建成功，刷新线上博客即可看到
       ![](/images/Hexo搭建个人博客-Gitlab/gitRuning.png)
 
 ## 更换博客主题 butterfly
@@ -123,7 +123,7 @@ hexo server   # 本地预览博客，默认端口 4000，简写 hexo s
     npm install --save live2d-widget-model-hibiki
   ```
 - `_config.yml` 中增加一段配置
-  ```bash
+  ```yaml
   live2d:
     pluginRootPath: live2dw/
     pluginJsPath: lib/
@@ -252,7 +252,7 @@ hexo server   # 本地预览博客，默认端口 4000，简写 hexo s
 
   - 在 `_config.butterfly.yml` 主题配置文件找到 `inject` 或 `custom_js`相关配置，添加上述脚本引用
 
-    ```bash
+    ```yaml
     # 以 Butterfly 主题为例
     inject:
       head:
@@ -285,7 +285,7 @@ hexo server   # 本地预览博客，默认端口 4000，简写 hexo s
 - 在 Butterfly 主题的配置文件 `_config.butterfly.yml` 中启用搜索功能：
   ![](/images/Hexo搭建个人博客-Gitlab/search2.png)
 
-- `hexo celan; hexo g; hexo d; hexo s` 查看预览效果
+- `hexo clean; hexo g; hexo s` 查看预览效果
   ![](/images/Hexo搭建个人博客-Gitlab/search3.png)
 
 - git push 推送到线上仓库，线上博客链接也更新正常可使用搜索功能
@@ -301,7 +301,7 @@ hexo server   # 本地预览博客，默认端口 4000，简写 hexo s
 - 使用，在 markdown 文件中 (需要设置"类名"的使用html的写法)
   ![](/images/Hexo搭建个人博客-Gitlab/style3.png)
 
-- `hexo clean; hexo g; hexo d; hexo s` 重新运行查看效果，样式设置成功
+- `hexo clean; hexo g; hexo s` 重新运行查看效果，样式设置成功
 
 ## hexo(博客)项目开启评论功能
 
@@ -324,7 +324,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
   - Vercel（官方最常见）
   - Netlify
   - Docker
-  - 自己的服务器（Node.js/PM2等
+  - 自己的服务器（Node.js/PM2 等）
 
 - 将程序部署到 **Vercel**:
   ![](/images/Hexo搭建个人博客-Gitlab/comments4.png)
@@ -333,7 +333,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
   如：github 快捷登录 [ install Vercel (会在github上下载该插件) → github账号登录 → 邮箱验证 → 手机号码验证 ]
   ![](/images/Hexo搭建个人博客-Gitlab/comments5.png)
 
-- Vercel 登陆成功之后：(我又连接了gitlab，个人头像 → Account Settings → 点对应平台的Content按钮去注册/登录即可)
+- Vercel 登录成功之后：(我又连接了gitlab，个人头像 → Account Settings → 点对应平台的Connect 按钮去注册/登录即可)
   ![](/images/Hexo搭建个人博客-Gitlab/comments6.png)
 
 - 再点击第一步的按钮[Deploy]，然后就可以创建项目了(选择一种方式，比如：我可以选github或gitlab)
@@ -392,7 +392,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
 
 - `_config.butterfly.yml` 配置评论系统（**开启 waline 评论 + waline 服务端地址**）
 
-  ```bash
+  ```yaml
   # 启用评论系统
   comments:
     use: waline  # 指定使用 Waline
@@ -426,7 +426,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
 
 - `_config.butterfly.yml` 中配置
 
-  ```bash
+  ```yaml
     menu:
       首页: / || fas fa-home
       页面 || fas fa-book:
@@ -441,8 +441,8 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
   - 归档: /archives 默认已存在
 - 修改/source/link/index.md文件中type属性 (type属性就是配置menu的路由)
   ![](/images/Hexo搭建个人博客-Gitlab/hexo-link.png)
-- 重新加载 `hexo clean; hexo g; hexo d; hexo s`，预览效果
-  ![](/images/Hexo搭建个人博客-Gitlab/hexo-menu.png)
+- 重新加载 `hexo clean; hexo g; hexo s`，预览效果
+  ![](/images/Hexo搭建个人博客-Gitlab/hexo-menu.webp)
 
 ## 更换 waline 评论系统的数据库(2026.08.03)
 
@@ -459,12 +459,12 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
 因为我的项目重新部署遇到一个问题 [lqh-blog-comments](https://github.com/lqh1003/lqh-blog-comments)
 
 - Waline 部署方式是Waline v2 时代官方模板的写法，比较老（vercel.json）
-- 依赖文件有比较新（package.json），容易出现很多依赖报错
+- 依赖版本又比较新（package.json），容易出现很多依赖报错
   所以我直接重新走了一遍 waline 服务器端部署，正常情况下跳过 [创建新的 Waline 仓库](#创建新的-Waline-仓库) 这一步就行
 
 ### 开始迁移 (基本步骤)
 
-- [Github 仓库 lqh-blog-comments](https://github.com/lqh1003/lqh-blog-comments)
+- [GitHub 仓库 lqh-blog-comments](https://github.com/lqh1003/lqh-blog-comments)
 - [LeanCloud 数据库面板](https://console.leancloud.app/apps/FVivwfUE5o0znjkiyLOi1omM-MdYXbMMI/) —— 旧
 - [TiDB Cloud 数据库面板](https://tidbcloud.com/tidbs?orgId=1372813089209349280) —— 新
 - [Vercel 服务端地址](https://lqh-blog-comments.vercel.app/)
@@ -520,10 +520,10 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
   - 左侧导航栏 SQL Editor（官方提供了一份 SQL），执行：
     - 没有 `wl_Users`...，需要导入 Waline 专用的 [waline.tidb](https://github.com/walinejs/waline/blob/main/assets/waline.tidb) 初始化脚本
 
-      ```bash
-        CREATE DATABASE `waline`;  # 新建数据库
+      ```sql
+        CREATE DATABASE `waline`;  -- 新建数据库
 
-        USE waline;  # 使用数据库
+        USE waline;  -- 使用数据库
         
         CREATE TABLE `wl_Comment` (
           `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -619,7 +619,7 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
 
 - 第三步：导入到 Vercel
   - 登录 [Vercel](https://vercel.com)
-  - Add New Project → Github → 选择 lqh-blog-comments 导入
+  - Add New Project → GitHub → 选择 lqh-blog-comments 导入
   - 等待完成就可以看到项目了，效果图如上
 
 #### 设置 Waline 环境变量
@@ -646,6 +646,6 @@ Hexo是一个静态博客框架，添加评论系统需要借助第三方服务(
 
 #### 导入评论
 
-- 回到 [Waline 评论管理后台](https://lqh-blog-comments.vercel.app/ui) 直接上传 josn 文件
+- 回到 [Waline 评论管理后台](https://lqh-blog-comments.vercel.app/ui) 直接上传 JSON 文件
   ![](/images/Hexo搭建个人博客-Gitlab/comments_db11.png)
   ![](/images/Hexo搭建个人博客-Gitlab/comments_db12.png)

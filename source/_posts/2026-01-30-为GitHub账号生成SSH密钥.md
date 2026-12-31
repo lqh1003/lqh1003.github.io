@@ -4,8 +4,8 @@ date: 2026-01-30 10:16:18
 tags:
   - github
   - SSH
-categories: Github
-cover: /images/为GitHub账号生成SSH密钥/cover.png # 封面图
+categories: GitHub
+cover: /images/为GitHub账号生成SSH密钥/cover.webp # 封面图
 ---
 
 ## 设置和查看全局用户名和邮箱 （commit 提交记录时会显示用户名）
@@ -36,7 +36,7 @@ cover: /images/为GitHub账号生成SSH密钥/cover.png # 封面图
 - 生成 SSH 密钥（核心命令）
   - 执行以下命令，替换为你的 GitHub 绑定邮箱，全程按回车（无需设置密码，免密使用，设置密码会导致每次推送都要输入）
   ```bash
-      # 生成 ed25519 类型密钥(安全度更高)，-C 是备注(填GitHub绑定邮箱)，秘钥名称自定义：id_ed25519_person
+      # 生成 ed25519 类型密钥(安全度更高)，-C 是备注(填GitHub绑定邮箱)，密钥名称自定义：id_ed25519_person
       ssh-keygen -t ed25519 -C "你的GitHub绑定邮箱@xxx.com" -f id_ed25519_person
   ```
 - 成功之后，`.ssh` 目录会出现 2 个文件
@@ -58,25 +58,26 @@ cover: /images/为GitHub账号生成SSH密钥/cover.png # 封面图
 
 - 先查看 `.ssh` 目录下是否有一个 `config` 文件(没有.txt后缀，不要修改它的格式)
 
-  ```bash
-      # 生成密钥时，config 会默认生成下面这一段配置
-      Host github.com  # Host秘钥别名默认：github.com
+  ```plaintext
+      # 多账号配置示例，可将以下内容写入 ~/.ssh/config
+      Host github.com  # Host密钥别名默认：github.com
           HostName github.com
           User git
-          IdentityFile C:\Users\\Administrator\.ssh\id_ed25519_person  # 密钥私钥路径
+          IdentityFile ~/.ssh/id_ed25519_person  # 私钥路径
           IdentitiesOnly yes  # 强制Git只使用指定密钥
 
-      # 当多个github账号时，可以生成不同名称的秘钥，在这里配置多个Host别名（更换Host别名和秘钥路径即可）
+      # 当多个github账号时，可以生成不同名称的密钥，在这里配置多个Host别名（更换Host别名和密钥路径即可）
       Host github.com-new
+          HostName github.com
           User git
-          IdentityFile C:\Users\\Administrator\.ssh\id_ed25519_new  # 密钥私钥路径
+          IdentityFile ~/.ssh/id_ed25519_new  # 私钥路径
           IdentitiesOnly yes  # 强制Git只使用指定密钥
   ```
 
 - 验证 GitHub SSH 连接，固定命令，无需修改
 
   ```bash
-      # git@xxx 这个名字是 config 中 Host 后面配置的名字，用哪个名字就代表使用哪个秘钥
+      # git@xxx 这个名字是 config 中 Host 后面配置的名字，用哪个名字就代表使用哪个密钥
       ssh -T git@github.com
 
       # 用新账号别名，验证是否匹配新密钥
@@ -91,7 +92,7 @@ cover: /images/为GitHub账号生成SSH密钥/cover.png # 封面图
       # 查看连接远程地址
       git remote -v
 
-      # ✅输出会显示：`git@Host别名:用户名/仓库名.git`，Host别名对应秘钥，如果config中秘钥别名对应的秘钥和github账号对应的秘钥不一致，则无法成功推送代码
+      # ✅输出会显示：`git@Host别名:用户名/仓库名.git`，Host别名对应密钥，如果config中密钥别名对应的密钥和github账号对应的密钥不一致，则无法成功推送代码
       origin  git@github.com:新用户名/仓库名.git (fetch)
       origin  git@github.com:新用户名/仓库名.git (push)
 
@@ -103,11 +104,11 @@ cover: /images/为GitHub账号生成SSH密钥/cover.png # 封面图
       # 示例：git remote add origin git@github-new:zhangsan/zhangsan.github.io.git
   ```
 
-- 我的做法：我两个github账号， 在 .ssh 文件夹下生成两个不同的秘钥
+- 我的做法：我有两个 GitHub 账号， 在 .ssh 文件夹下生成两个不同的密钥
   - 由于我两个 github 账号下的仓库， `git remote -v` 得到的Host别名都是 git@github.com
-  - 而我也不想去修改仓库对应的远程地址，所以我选择修改 config 中对应的秘钥路径来实现暂时的切换
+  - 而我也不想去修改仓库对应的远程地址，所以我选择修改 config 中对应的密钥路径来实现暂时的切换
   - 注意：
-    - 生成秘钥 → 秘钥名称 → config 里Host别名和对应的秘钥路径 → github账号添加 SSH 秘钥 → 检查仓库远程连接的Host别名和congfig中的配置别名和秘钥路径是否一致...
+    - 生成密钥 → 密钥名称 → config 里Host别名和对应的密钥路径 → github账号添加 SSH 密钥 → 检查仓库远程连接的Host别名和config中的配置别名和密钥路径是否一致...
 
   ![](/images/为GitHub账号生成SSH密钥/id_ssh_key.png)
 

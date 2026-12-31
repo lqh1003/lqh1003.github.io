@@ -8,7 +8,7 @@ tags:
   - R2
   - Wrangler
 categories: Cloudflare
-cover: /images/Cloudflare/cover.png # 封面图
+cover: /images/Cloudflare/cover.webp # 封面图
 ---
 
 ## 📌 了解 [Cloudflare](https://www.cloudflare.com/zh-cn/)
@@ -93,7 +93,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
   - PDF
   - 上传文件
   - 静态资源
-- Worker 可以直接查询：
+- Worker 可以直接上传文件：
 
   ```javascript
   await env.BUCKET.put("avatar.png", file);
@@ -101,7 +101,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 
 - Worker、D1、R2 三者的关系：
 
-  ```bash
+  ```plaintext
   用户
   ↓
   Cloudflare CDN
@@ -179,19 +179,19 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 
 #### 📝 注册 [Cloudflare](https://dash.cloudflare.com/login)
 
-- 使用 GitHub 或 邮箱+密码 登录 (我直接用验证完真人，选择点击 Github 登录)
+- 使用 GitHub 或 邮箱+密码 登录 (我通过真人验证后，选择了 GitHub 登录)
   <img src="/images/Cloudflare/cloudflare_login.png" alt="image" class="max400 border1"/>
   <img src="/images/Cloudflare/cloudflare_login2.png" alt="image" class="max400 border1"/>
   <img src="/images/Cloudflare/cloudflare_default.png" alt="image" class="max700 border1"/>
 
-#### 📁 准备一个 HTML 项目 (Github)
+#### 📁 准备一个 HTML 项目 (GitHub)
 
 - 适合项目：
   - 纯 HTML/CSS/JS
   - Vue / React / Vite / Next 静态导出
   - 博客 - 文档站
   - Landing Page
-  ```bash
+  ```plaintext
       my-site/
         ├── index.html
         ├── style.css
@@ -206,7 +206,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 
 > 部署一个 HTML 项目到 Cloudflare Pages，绑定 GitHub 自动部署
 
-- 登录 Cloudflare → 进入 Workers & Pages → 选择 Create → 选择 Pages → 选择 Connect to Github → 选择todolist项目(第一次会要求授权 GitHub) → 部署
+- 登录 Cloudflare → 进入 Workers & Pages → 选择 Create → 选择 Pages → 选择 Connect to GitHub → 选择todolist项目(第一次会要求授权 GitHub) → 部署
   <img src="/images/Cloudflare/project_html_c.png" alt="image" class="max700 border1"/>
   <img src="/images/Cloudflare/project_html_deploy.png" alt="image" class="max400 border1"/>
 - 等待几秒部署完成
@@ -234,7 +234,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 
 ### ⚡ 第二阶段：开始学 Workers
 
-> Worker API 返回加数据 (不要 D1，不要登录，不要增删改查)，周期：3-5 天
+> Worker API 返回假数据 (不要 D1，不要登录，不要增删改查)，周期：3-5 天
 
 #### 创建项目 `npm create cloudflare@latest`
 
@@ -253,7 +253,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 
 #### 修改 `src/index.js`
 
-- 返回假数据，打开 http://127.0.0.1:8787/todos 可以看到返回 Json 数据
+- 返回假数据，打开 http://127.0.0.1:8787/todos 可以看到返回 JSON 数据
 
   ```javascript
   // src/index.js 文件
@@ -306,7 +306,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 - 登录 Cloudflare
   - 全局安装：`npm install -g wrangler`
   - 登录：终端输入 **`npx wrangler login`**
-    如果登陆着其他 Cloudflare 账号，要先运行命令退出登录 `npx wrangler logout`
+    如果已登录其他 Cloudflare 账号，要先运行命令退出登录 `npx wrangler logout`
   - 会自动打开浏览器(或手动打开控制台的链接) → 选择账号登录 → 点击授权Authorize → 最后控制台终端会显示 Successfully logged in
 - 部署
   - 进入项目 `cd todolist-worker`
@@ -369,7 +369,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 
 - 建表 sql，文件目录 migrations/0001_create_todos.sql
 
-  ```SQL
+  ```sql
     -- 待办事项表（D1 / SQLite）
     -- 执行：npx wrangler d1 migrations apply todolist --local
     -- 或：  npx wrangler d1 execute todolist --local --file=migrations/0001_create_todos.sql
@@ -720,7 +720,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 > 想要自定义资源域名，可以公开访问 R2 文件，**不经过 worker** (通过下载接口拼接冗长的接口基地址)
 
 - 公开访问 R2 资源配置：
-  - 登录 Cloudflare → R2对象存储 → 找到`todolist-uploads` → 设置 → 设置两个地方 (不过前提是：域名已经按照[🌍 第六阶段：域名接入](#🌍-第六阶段：域名接入)的步骤接入了
+  - 登录 Cloudflare → R2对象存储 → 找到`todolist-uploads` → 设置 → 设置两个地方 (不过前提是：域名已经按照[🌍 第六阶段：域名接入](#🌍-第六阶段：域名接入)的步骤接入了)
     <img src="/images/Cloudflare/r2_step_6.png" alt="image" class="max700 border1"/>
   - 设置成功之后，直接访问资源：
     - https://file.lqhstudy.online/uploads/3d6fddf4-3a3a-464e-aa0b-6405e6e409f2.jpg
@@ -741,7 +741,7 @@ Cloudflare 最早很多人知道它是 CDN、DNS、防护服务（抗 DDoS）。
 
 #### 🏗️ 整体架构
 
-```
+```plaintext
 用户浏览器
     ↓  HTTPS
 Cloudflare CDN（全球边缘加速）
@@ -792,7 +792,7 @@ Pages（前端 HTML/JS）  ←→  Worker API（后端逻辑）
 
 #### Cloudflare 接入域名后
 
-> 按顺序：**DNS 域名解析 → 使用域名 → SSL 证书 → CDN 缓存**，一般完成前面一步就可以使用域名，后面两步一般不需要改动，一般默认
+> 按顺序：**DNS 域名解析 → 使用域名 → SSL 证书 → CDN 缓存**，一般完成前面一步就可以使用域名，后面两步通常保留默认配置即可
 
 <img src="/images/Cloudflare/add_domains11.png" alt="image" class="max600 border1"/>
 

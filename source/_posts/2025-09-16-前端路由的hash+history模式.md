@@ -74,7 +74,7 @@ cover: /images/前端路由的hash+history模式/cover.jpg # 封面图
 
 ### ⚠️ history 模式的 404 问题 (空白页/页面 404/`Cannot GET /path`)
 
-当用户直接访问`http://example.com/about`并刷新页面时，浏览器会向服务器请求`/about`路径。若服务器未配置该路径指向 index.html，会返回 404 错误 或者 `Cannot GET /about`
+当用户直接访问`http://example.com/about`并刷新页面时，浏览器会向服务器请求`/about`路径。若服务器未配置该路径指向 index.html，会返回 404 错误或者 `Cannot GET /about`
 
 - 解决方法（**需在服务器配置中添加规则，将所有请求重定向到 index.html**）：
 
@@ -121,7 +121,7 @@ cover: /images/前端路由的hash+history模式/cover.jpg # 封面图
 ### 👉 开发/测试环境（本地打开 dist/index.html）
 
 - 直接双击 `dist/index.html` 打开（`file:// 协议`）时，history 模式会因浏览器安全限制失效（空白页）
-- 或 右键使用 vscode 的 Live Server 这类简单文件服务打开页面时，出现空白页
+- 或右键使用 VS Code 的 Live Server 这类简单文件服务打开页面时，出现空白页
 
 ![](/images/前端路由的hash+history模式/liveServer.png)
 

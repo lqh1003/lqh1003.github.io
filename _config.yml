@@ -45,7 +45,7 @@ render_drafts: false
 post_asset_folder: false
 relative_link: false
 future: true
-syntax_highlighter: highlight.js
+syntax_highlighter: prismjs
 highlight:
   line_number: true
   auto_detect: false
@@ -56,6 +56,10 @@ prismjs:
   preprocess: true
   line_number: true
   tab_replace: ''
+
+# 压缩 Butterfly 生成的样式表
+stylus:
+  compress: true
 
 # Home page setting
 # path: Root path for your blogs index page. (default = '')
@@ -68,8 +72,11 @@ index_generator:
 
 # Category & Tag
 default_category: uncategorized
+# 保留已发布的分类和标签 URL
 category_map:
+  GitHub: Github
 tag_map:
+  GitHub Pages: Github-Pages
 
 # Metadata elements
 ## https://developer.mozilla.org/en-US/docs/Web/HTML/Element/meta
@@ -112,7 +119,7 @@ search:
   path: search.xml
   field: all # 可选: post/page/all
   content: true
-  format: html
+  format: striptags
 
 
 live2d:
